@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';" />
+  <title>CipherForge — Animated Entropy Password Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="hex-core"></span>
+        </div>
+        <div>
+          <h1>CIPHER<span class="accent">FORGE</span></h1>
+          <p class="subtitle">CSPRNG ENTROPY ENGINE <span id="app-version" class="version-pill">v1.0.0</span></p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="sound-toggle" class="icon-btn" title="Toggle Cyber Synth Audio" aria-pressed="true">
+          <span class="btn-dot active"></span>
+          <span id="sound-label">AUDIO: ON</span>
+        </button>
+        <div class="status-badge" id="engine-status">
+          <span class="pulse-dot"></span>
+          <span>ENTROPY READY</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left / Top Stage: Animation + Password Output -->
+      <section class="forge-stage card">
+        <div class="stage-header">
+          <div class="mode-tabs" role="tablist" aria-label="Generation Mode">
+            <button class="tab-btn active" data-mode="quantum" role="tab" aria-selected="true">Quantum Random</button>
+            <button class="tab-btn" data-mode="passphrase" role="tab" aria-selected="false">Tech Passphrase</button>
+            <button class="tab-btn" data-mode="pronounceable" role="tab" aria-selected="false">Pronounceable</button>
+          </div>
+
+          <div class="anim-picker">
+            <label for="anim-style">FX:</label>
+            <select id="anim-style">
+              <option value="decrypt">Cyber Decrypt</option>
+              <option value="quantum">Quantum Collapse</option>
+              <option value="reactor">Reactor Core</option>
+              <option value="terminal">Terminal Breach</option>
+            </select>
+            <select id="anim-speed" title="Animation Speed">
+              <option value="turbo">Turbo</option>
+              <option value="standard" selected>Standard</option>
+              <option value="dramatic">Dramatic</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Central Techy Animation Canvas -->
+        <div class="reactor-viewport">
+          <canvas id="fx-canvas"></canvas>
+          <div class="telemetry-overlay">
+            <div id="telemetry-line" class="telemetry-line">SYS.CSPRNG // AWAITING FORGE COMMAND...</div>
+          </div>
+        </div>
+
+        <!-- Animated Password Display -->
+        <div class="password-vault">
+          <div id="password-display" class="password-display" aria-live="polite" title="Generated Password">
+            <!-- Character cells injected by JS -->
+          </div>
+          <div class="vault-actions">
+            <button id="copy-btn" class="action-btn secondary" title="Copy to Clipboard (Ctrl+C)">
+              <span id="copy-text">COPY</span>
+            </button>
+            <button id="forge-btn" class="action-btn primary" title="Forge New Password (Space / Ctrl+G)">
+              <span class="forge-glow"></span>
+              <span>⚡ FORGE</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clipboard Auto-Clear Bar -->
+        <div id="clipboard-bar" class="clipboard-bar hidden">
+          <div class="clipboard-bar-fill" id="clipboard-fill"></div>
+          <span id="clipboard-msg">Copied! Clipboard auto-clears in 30s</span>
+        </div>
+
+        <!-- Entropy & Strength Telemetry -->
+        <div class="entropy-panel">
+          <div class="entropy-bar-wrap">
+            <div id="entropy-bar" class="entropy-bar"></div>
+          </div>
+          <div class="entropy-stats">
+            <div class="stat-item">
+              <span class="stat-label">STRENGTH</span>
+              <span id="strength-rating" class="stat-value badge-strong">QUANTUM-SAFE</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">ENTROPY</span>
+              <span id="entropy-bits" class="stat-value">131.0 bits</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">CRACK EST. (100B/s)</span>
+              <span id="crack-time" class="stat-value">Heat death of universe</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom / Right: Configuration + Session History -->
+      <div class="bottom-grid">
+        <section class="controls-card card">
+          <h2 class="section-title">PARAMETERS</h2>
+
+          <!-- Random & Pronounceable Controls -->
+          <div id="length-control" class="control-row">
+            <div class="control-label">
+              <label for="length-slider">LENGTH</label>
+              <span id="length-val" class="mono-val">20</span>
+            </div>
+            <input type="range" id="length-slider" min="8" max="48" value="20" />
+          </div>
+
+          <!-- Passphrase Word Count Control -->
+          <div id="words-control" class="control-row hidden">
+            <div class="control-label">
+              <label for="words-slider">WORD COUNT</label>
+              <span id="words-val" class="mono-val">4</span>
+            </div>
+            <input type="range" id="words-slider" min="3" max="8" value="4" />
+          </div>
+
+          <!-- Character Toggles -->
+          <div id="charset-toggles" class="toggle-grid">
+            <label class="chip-toggle">
+              <input type="checkbox" id="opt-upper" checked />
+              <span>A-Z Upper</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="opt-lower" checked />
+              <span>a-z Lower</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="opt-numbers" checked />
+              <span>0-9 Digits</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="opt-symbols" checked />
+              <span>!@# Symbols</span>
+            </label>
+            <label class="chip-toggle wide">
+              <input type="checkbox" id="opt-ambiguous" />
+              <span>Exclude Ambiguous (0/O, 1/l/I)</span>
+            </label>
+          </div>
+
+          <!-- Passphrase Toggles -->
+          <div id="passphrase-toggles" class="toggle-grid hidden">
+            <label class="chip-toggle">
+              <input type="checkbox" id="opt-cap" checked />
+              <span>Capitalize Words</span>
+            </label>
+            <label class="chip-toggle">
+              <input type="checkbox" id="opt-pp-num" checked />
+              <span>Inject Number</span>
+            </label>
+            <div class="sep-picker">
+              <label for="opt-sep">Separator</label>
+              <select id="opt-sep">
+                <option value="-">Hyphen (-)</option>
+                <option value="_">Underscore (_)</option>
+                <option value=".">Dot (.)</option>
+                <option value=":">Colon (:)</option>
+                <option value=" ">Space ( )</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="history-card card">
+          <div class="history-header">
+            <h2 class="section-title">SESSION BUFFER <span class="hint">(RAM ONLY)</span></h2>
+            <button id="clear-history-btn" class="mini-btn" title="Wipe session history">PURGE</button>
+          </div>
+          <ul id="history-list" class="history-list">
+            <li class="history-empty">No passwords forged yet in this session.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="generator.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
