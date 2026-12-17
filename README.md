@@ -1,8 +1,8 @@
 # CipherForge
 
-**CipherForge** is a cross-platform desktop password generator with real-time, techy HTML5 Canvas animations, Web Audio synth feedback, and cryptographically secure random number generation (CSPRNG).
+**CipherForge** is a Windows desktop password generator with real-time, techy HTML5 Canvas animations, Web Audio synth feedback, and cryptographically secure random number generation (CSPRNG).
 
-Built with **Electron**, **HTML5 Canvas**, **Web Crypto API**, and **Web Audio API**, it runs natively and installs cleanly on **Windows**, **macOS**, and **Linux**.
+Built with **Electron**, **HTML5 Canvas**, **Web Crypto API**, and **Web Audio API**, it packages into both a Windows installer and a standalone portable `.exe`.
 
 ---
 
@@ -26,19 +26,16 @@ Built with **Electron**, **HTML5 Canvas**, **Web Crypto API**, and **Web Audio A
 
 ---
 
-## Installation
+## Installation (Windows)
 
-Pre-built installers for **Windows**, **macOS**, and **Linux** are automatically built and published to the [**GitHub Releases**](../../releases/latest) page on every push to `main`:
+Pre-built Windows executables are automatically built and published to the [**GitHub Releases**](../../releases/latest) page on every push to `main`:
 
-| Platform | Installer / Package | Notes |
+| Type | File | Notes |
 | --- | --- | --- |
-| **Windows** | `CipherForge-Setup-<version>-x64.exe` | Standard NSIS installer |
-| **Windows (Portable)** | `CipherForge-Portable-<version>-x64.exe` | Standalone portable executable |
-| **macOS** | `CipherForge-<version>-arm64.dmg` / `x64.dmg` | Apple Silicon & Intel `.dmg` (also `.zip`) |
-| **Linux** | `CipherForge-<version>-x64.AppImage` | Universal executable (`chmod +x` & run) |
-| **Linux (Debian/Ubuntu)** | `CipherForge-<version>-x64.deb` | Install via `sudo apt install ./CipherForge-*.deb` |
+| **Windows Installer** | `CipherForge-Setup-<version>-x64.exe` | Standard NSIS installer |
+| **Windows Portable** | `CipherForge-Portable-<version>-x64.exe` | Standalone portable `.exe` (no install needed) |
 
-> **Note for macOS / Windows SmartScreen**: Because community builds are not signed with paid Apple/EV code-signing certificates, macOS Gatekeeper or Windows SmartScreen may show an "unidentified developer" prompt on first launch. On macOS, right-click the app -> **Open**; on Windows, click **More info** -> **Run anyway**.
+> **Note for Windows SmartScreen**: Because community builds are not signed with a paid EV code-signing certificate, Windows SmartScreen may show a prompt on first launch. Click **More info** -> **Run anyway**.
 
 ---
 
@@ -83,11 +80,9 @@ npm start
 npm test
 ```
 
-### Build Installers Locally
+### Build Windows Executables Locally
 ```bash
-npm run build:win    # Windows (.exe)
-npm run build:mac    # macOS (.dmg, .zip) - requires macOS
-npm run build:linux  # Linux (.AppImage, .deb)
+npm run build:win    # Outputs Setup & Portable .exe into dist/
 ```
 
 ---
@@ -96,8 +91,8 @@ npm run build:linux  # Linux (.AppImage, .deb)
 
 The GitHub Actions workflow in [.github/workflows/release.yml](.github/workflows/release.yml) runs automatically on every push to `main` (and on `v*` tags):
 1. **Test**: Executes `npm test` on Ubuntu.
-2. **Cross-Platform Build**: Runs `electron-builder` in parallel across `windows-latest`, `macos-latest`, and `ubuntu-latest`.
-3. **Auto-Updated Release**: Uploads and overwrites the installer assets on the `latest` GitHub Release so the download links always reflect the newest commit.
+2. **Windows Build**: Runs `electron-builder --win` on `windows-latest` to produce both `CipherForge-Setup-<version>-x64.exe` and `CipherForge-Portable-<version>-x64.exe`.
+3. **Auto-Updated Release**: Uploads and overwrites the `.exe` assets on the `latest` GitHub Release so the download links always reflect the newest commit.
 
 ---
 

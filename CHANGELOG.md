@@ -20,7 +20,7 @@ All notable changes to **CipherForge** will be documented in this file.
   - Context-isolated Electron architecture with strict CSP.
   - 30-second clipboard auto-clear countdown bar.
   - In-memory-only session buffer with mask/reveal toggle and one-click purge.
-- **CI/CD & Cross-Platform Packaging (`.github/workflows/release.yml`)**:
+- **CI/CD & Windows Packaging (`.github/workflows/release.yml`)**:
   - Automated unit test execution (`npm test`).
-  - Automated Windows (`.exe` NSIS & Portable), macOS (`.dmg` & `.zip` for x64/arm64), and Linux (`.AppImage` & `.deb`) builds on every push to `main`.
+  - Automated Windows (`.exe` NSIS Setup & Portable) builds on every push to `main`.
   - Automatic GitHub Release asset updates on the `latest` release tag.

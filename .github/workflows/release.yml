@@ -1,4 +1,4 @@
-name: Build and Release CipherForge
+name: Build and Release CipherForge (Windows)
 
 on:
   push:
@@ -31,24 +31,10 @@ jobs:
       - name: Run tests
         run: npm test
 
-  build:
-    name: Build (${{ matrix.platform }})
+  build-and-release:
+    name: Build Windows Executables & Update Release
     needs: test
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: windows
-            script: npm run build:win
-          - os: macos-latest
-            platform: macos
-            script: npm run build:mac
-          - os: ubuntu-latest
-            platform: linux
-            script: npm run build:linux
-
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: false
 
@@ -65,39 +51,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build installers
-        run: ${{ matrix.script }}
+      - name: Build Windows installer and portable executable
+        run: npm run build:win
 
-      - name: Collect installer files
-        shell: bash
+      - name: Collect Windows executables
+        shell: pwsh
         run: |
-          mkdir -p artifacts
-          find dist -maxdepth 1 -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.zip" -o -name "*.AppImage" -o -name "*.deb" \) -exec cp {} artifacts/ \;
-          ls -lh artifacts/
-
-      - name: Upload platform artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: installers-${{ matrix.platform }}
-          path: artifacts/*
-          if-no-files-found: error
-
-  release:
-    name: Publish / Update GitHub Release
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download all platform installers
-        uses: actions/download-artifact@v4
-        with:
-          path: release-assets
-          merge-multiple: true
-
-      - name: List release assets
-        run: ls -lh release-assets/
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          Get-ChildItem -Path dist -Filter *.exe | Copy-Item -Destination release-assets
+          Get-ChildItem -Path release-assets
 
       - name: Determine release tag
         id: release_tag
@@ -108,7 +70,7 @@ jobs:
             echo "name=CipherForge ${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           else
             echo "tag=latest" >> "$GITHUB_OUTPUT"
-            echo "name=CipherForge Latest Build" >> "$GITHUB_OUTPUT"
+            echo "name=CipherForge Latest Windows Build" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create or update GitHub Release
@@ -117,10 +79,11 @@ jobs:
           tag_name: ${{ steps.release_tag.outputs.tag }}
           name: ${{ steps.release_tag.outputs.name }}
           body: |
-            Automated cross-platform build from commit `${{ github.sha }}`.
+            Automated Windows build from commit `${{ github.sha }}`.
 
+            Includes both the **Setup Installer** (`CipherForge-Setup-*.exe`) and the **Portable Executable** (`CipherForge-Portable-*.exe`).
             See [README.md](README.md) and [CHANGELOG.md](CHANGELOG.md) for details.
-          files: release-assets/*
+          files: release-assets/*.exe
           overwrite_files: true
           make_latest: true
           prerelease: false
