@@ -19,7 +19,8 @@
     "cyberpunk",
     "electron"
   ],
-  "author": "Chad Rothermel",
+  "author": "Chad Rothermel <chadrothermel-dev@users.noreply.github.com>",
+  "homepage": "https://github.com/chadrothermel-dev/cipherforge",
   "license": "MIT",
   "devDependencies": {
     "electron": "^35.0.0",
@@ -37,6 +38,7 @@
       "package.json"
     ],
     "win": {
+      "signAndEditExecutable": false,
       "target": [
         {
           "target": "nsis",
@@ -74,6 +76,7 @@
     },
     "linux": {
       "category": "Utility",
+      "maintainer": "Chad Rothermel <chadrothermel-dev@users.noreply.github.com>",
       "target": [
         {
           "target": "AppImage",
